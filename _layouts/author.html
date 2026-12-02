@@ -86,7 +86,13 @@ layout: default
           </ul>
         </div>
 
-        {% assign filtered_posts = site.posts | where: 'author', page.short_name %}
+        {% assign filtered_posts = "" | split: "" %}
+        {% for post in site.posts %}
+          {% assign post_authors = post.author | join: ' | ' | split: ' | ' %}
+          {% if post_authors contains page.short_name or post_authors contains page.name %}
+            {% assign filtered_posts = filtered_posts | push: post %}
+          {% endif %}
+        {% endfor %}
         {% if filtered_posts.size > 0 %}
           <h3 class="post-title">Artículos</h3>
 
