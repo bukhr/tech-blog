@@ -2,7 +2,7 @@
 layout: post
 title: "Lo que hay detrás de una postulación en Luk"
 subtitle: "Cómo usamos puertos, adaptadores y contratos de datos para integrar distintos sistemas de selección y mantener una experiencia común para quien postula."
-author: Tomás Fernández
+author: tfernandez
 tags:
 - ruby
 - rails
