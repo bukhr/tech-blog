@@ -15,11 +15,13 @@ background: "/assets/images/2026-12-02-lo-que-hay-detras-de-una-postulacion-en-l
 images_path: "/assets/images/2026-12-02-lo-que-hay-detras-de-una-postulacion-en-luk"
 ---
 
-Una empresa puede definir sus preguntas de postulación en el ATS de Buk. Otra lo hace en Teamtailor, un sistema de seguimiento de postulantes, o ATS (Applicant Tracking System) por sus siglas en inglés. Ambas publican sus vacantes en Luk. Para mostrar esos formularios en el portal, tenemos que procesar estructuras distintas de preguntas, validaciones y consentimientos.
+Luk es el portal de empleos desarrollado por Buk. Reúne vacantes de empresas que publican desde sus sistemas de selección y de otras que crean sus ofertas directamente en el portal. Para quien busca trabajo, esas oportunidades forman parte de un mismo catálogo.
 
-Además, Luk recibe ofertas de Evaluar y permite que las empresas creen vacantes directamente en el portal. Cada origen tiene sus propias reglas para publicar y recibir postulaciones. Nuestro desafío es que esas diferencias puedan incorporarse al producto sin multiplicar la lógica específica de cada proveedor en el buscador y los formularios.
+Las empresas publican sus ofertas de trabajo de distintas maneras. Algunas empresas usan un sistema de seguimiento de postulantes, o ATS (*Applicant Tracking System*), como Buk, Teamtailor o Evaluar. Cada sistema tiene sus propias estructuras y reglas para publicar ofertas y recibir postulaciones.
 
-Queríamos mostrar los formularios en Luk sin trasladar las particularidades de cada sistema externo a los componentes de presentación. Por eso concentramos la traducción de sus formatos en adaptadores y definimos los contratos con los que trabaja el código compartido.
+Esas diferencias se vuelven concretas al mostrar un formulario. Una empresa define sus preguntas en Buk y otra en Teamtailor: ambas publican en Luk, pero sus preguntas, validaciones y consentimientos llegan en formatos distintos. Además, no todas las integraciones permiten completar la postulación dentro del portal; en Evaluar, la persona continúa en el sitio del proveedor.
+
+El desafío técnico es incorporar esas diferencias sin repartir lógica específica de cada proveedor por el buscador y los formularios. Para las integraciones externas, concentramos la traducción de formatos en adaptadores y definimos contratos con los que puede trabajar el código compartido. En este artículo contamos cómo usamos esos límites para reunir las ofertas, presentar preguntas y gestionar el envío de postulaciones.
 
 ## El puerto define cómo se comunica el adaptador
 
