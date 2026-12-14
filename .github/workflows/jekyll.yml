@@ -47,6 +47,11 @@ jobs:
         run: bundle exec jekyll build --baseurl "${{ steps.pages.outputs.base_path }}"
         env:
           JEKYLL_ENV: production
+      - name: Verify author article lists
+        run: bundle exec ruby bin/check_author_posts
+        env:
+          JEKYLL_ENV: production
+          JEKYLL_BASEURL: ${{ steps.pages.outputs.base_path }}
       - name: Upload artifact
         # Automatically uploads an artifact from the './_site' directory by default
         uses: actions/upload-pages-artifact@v3

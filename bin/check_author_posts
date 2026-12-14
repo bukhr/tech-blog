@@ -1,0 +1,47 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require 'bundler/setup'
+require 'jekyll'
+require 'cgi'
+
+root = File.expand_path('..', __dir__)
+options = {
+  'source' => root,
+  'destination' => File.expand_path(ARGV.fetch(0, '_site'), root)
+}
+options['baseurl'] = ENV['JEKYLL_BASEURL'] if ENV.key?('JEKYLL_BASEURL')
+site = Jekyll::Site.new(Jekyll.configuration(options))
+site.read
+
+failures = []
+authors = site.collections.fetch('authors').docs
+abort 'No author profiles found to verify.' if authors.empty?
+
+authors.each do |author|
+  profile_path = author.destination(site.dest)
+  unless File.file?(profile_path)
+    failures << "Missing generated profile: #{profile_path}"
+    next
+  end
+
+  expected_posts = site.posts.docs.reverse.select do |post|
+    credits = Array(post.data['author']).flat_map { |value| value.to_s.split(' | ') }
+    credits.include?(author.data['short_name']) || credits.include?(author.data['name'])
+  end.first(10).reject { |post| Array(post.data['categories']).include?('interview') }
+
+  expected_urls = expected_posts.map { |post| "#{site.baseurl}#{post.url}".gsub(%r{/+}, '/') }
+  actual_urls = File.read(profile_path).scan(
+    /<article\b[^>]*class="post-preview"[^>]*>\s*<a\b[^>]*href="([^"]+)"/m
+  ).flatten.map { |url| CGI.unescapeHTML(url) }
+
+  (expected_urls - actual_urls).each do |url|
+    failures << "#{author.data['short_name']}: missing article #{url}"
+  end
+  (actual_urls - expected_urls).each do |url|
+    failures << "#{author.data['short_name']}: unexpected article #{url}"
+  end
+end
+
+abort failures.join("\n") unless failures.empty?
+puts "Verified article lists for #{authors.length} author profiles."
