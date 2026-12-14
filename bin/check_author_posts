@@ -25,7 +25,7 @@ authors.each do |author|
     next
   end
 
-  expected_posts = site.posts.docs.reverse.select do |post|
+  expected_posts = site.site_payload['site']['posts'].select do |post|
     credits = Array(post.data['author']).flat_map { |value| value.to_s.split(' | ') }
     credits.include?(author.data['short_name']) || credits.include?(author.data['name'])
   end.first(10).reject { |post| Array(post.data['categories']).include?('interview') }
