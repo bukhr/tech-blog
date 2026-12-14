@@ -44,6 +44,10 @@ Result.new(
 
 El puerto también define los DTO (*Data Transfer Objects*, objetos de transferencia de datos). Son las estructuras que cruzan esa frontera. Por ejemplo, `ApplicationFormData` contiene campos y consentimientos, mientras que `JobOfferData` representa los atributos de una vacante. El puerto establece el contrato y los DTO describen los datos que ese contrato intercambia.
 
+El siguiente diagrama muestra cómo los adaptadores traducen datos del proveedor a esos DTO y cómo los consume Luk. Los ejemplos omiten otros atributos, validaciones y manejo de errores para concentrarse en el intercambio de datos.
+
+![Los adaptadores de Teamtailor y Evaluar producen JobOfferData para guardar ofertas. El adaptador de formularios de Teamtailor produce ApplicationFormData para presentar preguntas en Luk.]({{page.images_path}}/contratos-dto.png)
+
 Esta es una aplicación pragmática de la arquitectura hexagonal en Rails. Decidimos mantener la persistencia y los modelos ActiveRecord dentro del núcleo. En una implementación que aísla también la base de datos, harían falta puertos y adaptadores para acceder a ella. Nuestra decisión aprovecha las validaciones y transacciones de Rails y mantiene el núcleo acoplado a ActiveRecord.
 
 El ATS de Buk conserva su flujo previo de sincronización y envío. Las empresas que publican directamente usan el flujo nativo del portal. La capa de puertos y adaptadores se desarrolló para incorporar otras integraciones externas y compartir las operaciones que encajan en sus contratos.
@@ -53,6 +57,10 @@ El ATS de Buk conserva su flujo previo de sincronización y envío. Las empresas
 El ATS de Buk avisa de los cambios mediante eventos de RabbitMQ. Luk recibe el evento y consulta el detalle de la vacante para actualizar su copia. Teamtailor envía *webhooks* (notificaciones HTTP). Evaluar aporta un feed XML que Luk consulta periódicamente. Los adaptadores de estos proveedores externos convierten los datos recibidos a las estructuras que consume la capa de ingesta.
 
 Al final de ese recorrido, las vacantes se representan como `JobOffer`. Eso permite indexarlas en Algolia y aplicar los mismos filtros al catálogo, cualquiera sea el origen de cada oferta. El buscador aplica las reglas de Luk sobre esa representación común de las ofertas.
+
+![Los flujos de Buk, Teamtailor, Evaluar y publicación directa convergen en el catálogo de Luk, que se indexa en Algolia y alimenta el buscador.]({{page.images_path}}/publicacion.png)
+
+Cada origen conserva su mecanismo de entrada. Compartir el catálogo no implica que todas las integraciones usen el mismo adaptador ni que reciban postulaciones de la misma manera.
 
 Mantener ese catálogo actualizado también exige interpretar el ciclo de publicación. En Teamtailor distinguimos el empleo de la promoción que lo publica en Luk. Si llega tarde una notificación para retirar una promoción anterior, comprobamos su identificador antes de cerrar el aviso. Así protegemos una publicación más reciente del mismo empleo.
 
